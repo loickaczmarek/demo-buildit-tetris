@@ -178,9 +178,10 @@ describe('AC-04.7 — hard drop onto a stack (HRD-01)', () => {
     expect(sortedBlocks(landingPiece(state))).toEqual(O_FLOOR_CELLS)
   })
 
-  it('locks it there for 36 points', () => {
+  it('locks it there for 36 points; the completed row 19 is cleared and the O top row drops to 19 (CLR-03, CLR-04)', () => {
     const after = hardDrop(state, sequenceRandom('I'))
-    expect(occupiedBy(after.board, O_FLOOR_CELLS)).toEqual(['O', 'O', 'O', 'O'])
+    const expected = createEmptyBoard().map((row, y) => (y === 19 ? row.map((_, x) => (x === 4 || x === 5 ? 'O' : null)) : row))
+    expect(after.board).toEqual(expected)
     expect(after.score).toBe(36)
   })
 })

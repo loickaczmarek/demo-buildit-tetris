@@ -6,6 +6,7 @@
 export * from './board'
 export * from './game'
 export * from './gravity'
+export * from './line-clear'
 export * from './lock'
 export * from './movement'
 export * from './pieces'
