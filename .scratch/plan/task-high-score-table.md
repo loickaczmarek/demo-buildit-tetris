@@ -1,7 +1,7 @@
 # Top 10 : logique et sauvegarde localStorage
 
 ## Status
-todo
+done
 
 ## Priority
 low

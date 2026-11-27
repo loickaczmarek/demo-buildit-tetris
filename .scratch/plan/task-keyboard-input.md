@@ -1,7 +1,7 @@
 # Clavier, DAS/ARR et réactivité
 
 ## Status
-todo
+done
 
 ## Priority
 high

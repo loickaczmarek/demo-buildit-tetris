@@ -1,7 +1,7 @@
 # Gravité, chutes et verrouillage
 
 ## Status
-todo
+done
 
 ## Priority
 high

@@ -1,7 +1,7 @@
 # Score, niveaux et vitesse
 
 ## Status
-todo
+done
 
 ## Priority
 high

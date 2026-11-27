@@ -1,7 +1,7 @@
 # Puits, pièces, apparition et tirage
 
 ## Status
-todo
+done
 
 ## Priority
 high

@@ -1,7 +1,7 @@
 # Saisie des initiales en fin de partie
 
 ## Status
-todo
+done
 
 ## Priority
 low

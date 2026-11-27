@@ -1,7 +1,7 @@
 # Accueil, fin de partie et redémarrage
 
 ## Status
-todo
+done
 
 ## Priority
 medium

@@ -1,7 +1,7 @@
 # Suppression des lignes complètes
 
 ## Status
-todo
+done
 
 ## Priority
 high

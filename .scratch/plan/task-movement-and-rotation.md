@@ -1,7 +1,7 @@
 # Déplacements, rotations et collisions
 
 ## Status
-todo
+done
 
 ## Priority
 high

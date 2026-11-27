@@ -1,7 +1,7 @@
 # Socle Vite + TypeScript + Vitest
 
 ## Status
-todo
+done
 
 ## Priority
 high
