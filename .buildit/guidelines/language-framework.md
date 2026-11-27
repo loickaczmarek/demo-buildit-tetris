@@ -34,3 +34,4 @@
 - **Config value rule** (`.buildit/config.md`): a heading's value is the first non-empty, non-comment line after the heading, read only within that heading (stop at the next heading); a line starting with `#` is never a value
 - TypeScript 7.0 (native port) works with `tsc --noEmit -p <config>`
 - `npx vite` spawns a child process: to stop a background dev server, kill the process listening on the port, not just the `npx` PID
+- Frontend smoke tests (Playwright MCP) run against the Vite dev server (default port 5173, read the real URL from `npm run dev` output); `index.html` keeps `<link rel="icon" href="data:,">` so the default `/favicon.ico` 404 does not show as a console error; style is imported from `main.ts` (`import './style.css'`), not via `<link>`

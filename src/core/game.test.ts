@@ -100,6 +100,15 @@ describe('gravity and drop state at start (GRV-03, SFT-01, SFT-03)', () => {
   })
 })
 
+describe('score / level / lines contract at start (HUD-01, LVL-01, LVL-02)', () => {
+  it('exposes score = 0, level = 1 and lines = 0', () => {
+    const state = startGame(sequenceRandom('T', 'O'))
+    expect(state.score).toBe(0)
+    expect(state.level).toBe(1)
+    expect(state.lines).toBe(0)
+  })
+})
+
 describe('gravity counter reset at spawn (GRV-04)', () => {
   it('resets the counter for the new piece and keeps the held soft-drop key state', () => {
     const started = startGame(sequenceRandom('L', 'S'))

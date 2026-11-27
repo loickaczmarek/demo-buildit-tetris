@@ -4,9 +4,27 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Blockfall</title>
+    <link rel="icon" href="data:," />
   </head>
   <body>
-    <canvas id="board"></canvas>
+    <main class="layout">
+      <aside class="hud" aria-label="Partie">
+        <dl>
+          <dt>SCORE</dt>
+          <dd id="score">0</dd>
+          <dt>NIVEAU</dt>
+          <dd id="level">1</dd>
+          <dt>LIGNES</dt>
+          <dd id="lines">0</dd>
+        </dl>
+        <button id="start" type="button">Démarrer</button>
+      </aside>
+      <canvas id="board"></canvas>
+      <aside class="next" aria-label="Pièce suivante">
+        <h2>NEXT</h2>
+        <div id="next"></div>
+      </aside>
+    </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

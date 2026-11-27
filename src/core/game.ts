@@ -7,8 +7,11 @@ export type GameState = {
   readonly active: ActivePiece
   readonly next: PieceType
   readonly gameOver: boolean
-  // SFT-03, HRD-03 — drop points (lines and level arrive with score-and-levels).
+  // SFT-03, HRD-03 — drop points (line points arrive with score-and-levels).
   readonly score: number
+  // LVL-01, LVL-02 — set to 1 / 0 here; evolved by score-and-levels at LCK-03.2.
+  readonly level: number
+  readonly lines: number
   // GRV-03 — accumulated elapsed time (ms) not yet consumed by a gravity tick.
   readonly gravityElapsed: number
   // SFT-01, SFT-05 — whether ↓ is held: key state, so it survives a spawn.
@@ -44,6 +47,8 @@ export function startGame(random: RandomGenerator): GameState {
     next: drawPiece(random),
     gameOver: false,
     score: 0,
+    level: 1,
+    lines: 0,
     gravityElapsed: 0,
     softDropping: false,
   }

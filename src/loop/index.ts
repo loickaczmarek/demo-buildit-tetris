@@ -1,2 +1,2 @@
 // Browser layer: requestAnimationFrame game loop.
-export {}
+export * from './game-loop'
