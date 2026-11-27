@@ -17,9 +17,46 @@
           <dt>LIGNES</dt>
           <dd id="lines">0</dd>
         </dl>
-        <button id="start" type="button">Démarrer</button>
       </aside>
-      <canvas id="board"></canvas>
+      <div class="well">
+        <canvas id="board"></canvas>
+        <section id="home" class="overlay" aria-label="Accueil">
+          <h1>Blockfall</h1>
+          <dl class="keys">
+            <dt>← →</dt>
+            <dd>Déplacer</dd>
+            <dt>↓</dt>
+            <dd>Chute accélérée</dd>
+            <dt>↑ / X</dt>
+            <dd>Rotation horaire</dd>
+            <dt>Z / W</dt>
+            <dd>Rotation anti-horaire</dd>
+            <dt>Espace</dt>
+            <dd>Chute instantanée</dd>
+          </dl>
+          <h2>Top 10</h2>
+          <!-- Filled by the high-score-table feature. -->
+          <ol id="high-scores"></ol>
+          <p class="empty">Aucun score</p>
+          <p>Appuyez sur Entrée ou</p>
+          <button id="play" type="button">Jouer</button>
+        </section>
+        <section id="game-over" class="overlay" aria-label="Fin de partie" hidden>
+          <h1>GAME OVER</h1>
+          <dl class="final">
+            <dt>SCORE</dt>
+            <dd id="final-score">0</dd>
+            <dt>NIVEAU</dt>
+            <dd id="final-level">1</dd>
+            <dt>LIGNES</dt>
+            <dd id="final-lines">0</dd>
+          </dl>
+          <!-- GAM-06 — initials entry goes here, before the buttons (initials-entry feature). -->
+          <div id="initials-slot"></div>
+          <button id="replay" type="button">Rejouer</button>
+          <button id="to-home" type="button">Accueil</button>
+        </section>
+      </div>
       <aside class="next" aria-label="Pièce suivante">
         <h2>NEXT</h2>
         <canvas id="next"></canvas>

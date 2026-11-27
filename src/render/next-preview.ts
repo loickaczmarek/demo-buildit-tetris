@@ -17,9 +17,11 @@ function centringOffset(values: number[]): number {
 // NXT-02 — rotation 0, in the piece's colour.
 // NXT-03 — centred on the blocks' extent, not the bounding box
 // (the I's and the 3×3 pieces' rotation-0 boxes have empty rows).
-export function renderNextPiece(ctx: BoardContext, type: PieceType): void {
+// GAM-01 — no game (home screen): empty zone.
+export function renderNextPiece(ctx: BoardContext, type: PieceType | null): void {
   ctx.fillStyle = BOARD_BACKGROUND
   ctx.fillRect(0, 0, PREVIEW_SIZE, PREVIEW_SIZE)
+  if (!type) return
   const blocks = pieceBlocks({ type, x: 0, y: 0, rotation: 0 })
   const offsetX = centringOffset(blocks.map(({ x }) => x))
   const offsetY = centringOffset(blocks.map(({ y }) => y))

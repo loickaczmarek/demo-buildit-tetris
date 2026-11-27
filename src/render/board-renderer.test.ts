@@ -70,3 +70,22 @@ describe('board renderer (BRD-02, PCE-03, NFR-08)', () => {
     expect(fills.slice(-4).every((f) => f.fillStyle === colour)).toBe(true)
   })
 })
+
+describe('GAM-04, GAM-05 — game over keeps the well visible without the piece that could not spawn', () => {
+  it('draws the locked cells but not the active piece when gameOver', () => {
+    const board = boardWithCells([{ x: 4, y: 1, type: 'L' }])
+    const { ctx, fills } = fakeContext()
+    renderBoard(ctx, { ...stateWith(board), gameOver: true })
+    expect(fills.filter((f) => f.fillStyle === PIECE_COLORS.L)).toHaveLength(1)
+    expect(fills.filter((f) => f.fillStyle === PIECE_COLORS.T)).toEqual([])
+  })
+})
+
+describe('GAM-01 — blank well on the home screen (no game)', () => {
+  it('draws only the 200 background cells when there is no game', () => {
+    const { ctx, fills } = fakeContext()
+    renderBoard(ctx, null)
+    expect(fills).toHaveLength(200)
+    expect(fills.every((f) => f.fillStyle === BOARD_BACKGROUND)).toBe(true)
+  })
+})

@@ -33,3 +33,15 @@ export function listenToKeyboard(target: KeyboardTarget, isPlaying: () => boolea
     },
   }
 }
+
+const START_CODES = ['Enter', 'NumpadEnter']
+
+// GAM-01, GAM-07 — Enter starts / replays. Not a GameAction: it stays out of
+// the key table and of the game-event queue. No preventDefault: Enter has no
+// scroll default, and a focused button's native Enter→click is collapsed by
+// the app state machine (a start during play is a no-op).
+export function listenToStartKey(target: KeyboardTarget, onStart: () => void): void {
+  target.addEventListener('keydown', (event) => {
+    if (START_CODES.includes(event.code) && !event.repeat) onStart()
+  })
+}

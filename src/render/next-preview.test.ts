@@ -7,7 +7,7 @@ import { BOARD_BACKGROUND, PIECE_COLORS } from './palette'
 type FillCall = { x: number; y: number; w: number; h: number; fillStyle: unknown }
 
 // Fake 2D context: records each fillRect with the fillStyle current at that time.
-function render(type: PieceType): FillCall[] {
+function render(type: PieceType | null): FillCall[] {
   const fills: FillCall[] = []
   const ctx: BoardContext = {
     fillStyle: '',
@@ -77,5 +77,11 @@ describe('next piece preview (NXT-01, NXT-02, NXT-03)', () => {
     const bottom = PREVIEW_SIZE - Math.max(...blocks.map((b) => b.y + b.h))
     expect(left).toBe(right)
     expect(top).toBe(bottom)
+  })
+})
+
+describe('GAM-01 — empty preview on the home screen (no game)', () => {
+  it('only clears the zone when there is no next piece', () => {
+    expect(render(null)).toEqual([{ x: 0, y: 0, w: PREVIEW_SIZE, h: PREVIEW_SIZE, fillStyle: BOARD_BACKGROUND }])
   })
 })

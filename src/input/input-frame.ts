@@ -47,8 +47,9 @@ const COMMANDS: Readonly<Record<Command, (game: GameState, random: RandomGenerat
   stopSoftDrop,
 }
 
-// INP-06 (partial) — the single "not playing" guard: the core does not block
-// moves and rotations once the game is over.
+// INP-06 — the core does not block moves and rotations once the game is over.
+// This guards the top-out frame (events queued after the lock that ends the
+// game); `updateApp` (src/app/) discards game events on the other screens.
 function perform(game: GameState, command: Command, random: RandomGenerator): GameState {
   return game.gameOver ? game : COMMANDS[command](game, random)
 }

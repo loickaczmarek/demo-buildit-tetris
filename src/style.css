@@ -32,7 +32,7 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.hud button {
+.overlay button {
   padding: 0.5rem 1rem;
   font: inherit;
   color: #0b1026;
@@ -42,9 +42,66 @@ body {
   cursor: pointer;
 }
 
-.hud button:disabled {
-  opacity: 0.5;
-  cursor: default;
+/* Overlays sit on the well, which stays visible behind (GAM-05). */
+.well {
+  position: relative;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  text-align: center;
+  background: rgb(5 8 26 / 80%);
+}
+
+/* The flex display above would otherwise beat the [hidden] attribute. */
+.overlay[hidden] {
+  display: none;
+}
+
+.overlay h1 {
+  margin: 0;
+  letter-spacing: 0.1em;
+  color: #00e5ff;
+}
+
+.overlay h2 {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  letter-spacing: 0.15em;
+  color: #00e5ff;
+}
+
+.overlay p,
+.overlay ol {
+  margin: 0;
+}
+
+.overlay .empty {
+  opacity: 0.6;
+}
+
+.overlay dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  text-align: left;
+}
+
+.overlay dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.overlay .final dd {
+  font-size: 1.4rem;
 }
 
 /* Intrinsic size (300×600): no CSS scaling, so cells stay sharp. */

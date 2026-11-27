@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { listenToKeyboard, type KeyEventLike, type KeyboardTarget } from './keyboard'
+import { listenToKeyboard, listenToStartKey, type KeyEventLike, type KeyboardTarget } from './keyboard'
 
 // Fake window: records listeners so tests dispatch events by hand (no jsdom).
 function fakeTarget() {
@@ -88,5 +88,39 @@ describe('AC-03.9 — no page scroll (INP-04, NFR-07)', () => {
   it.each(GAME_CODES)('leaves %s untouched while not playing', (code) => {
     const { dispatch } = setup(false)
     expect(dispatch('keydown', code)).toBe(0)
+  })
+})
+
+describe('AC-08.2, GAM-07 — Enter starts / replays', () => {
+  function setupStart() {
+    const fake = fakeTarget()
+    let starts = 0
+    listenToStartKey(fake.target, () => void starts++)
+    return { ...fake, starts: () => starts }
+  }
+
+  it.each(['Enter', 'NumpadEnter'])('%s calls onStart once', (code) => {
+    const { dispatch, starts } = setupStart()
+    dispatch('keydown', code)
+    expect(starts()).toBe(1)
+  })
+
+  it('ignores OS repeats of a held Enter (INP-03)', () => {
+    const { dispatch, starts } = setupStart()
+    dispatch('keydown', 'Enter', true)
+    expect(starts()).toBe(0)
+  })
+
+  it.each(['Space', 'ArrowDown', 'KeyA'])('ignores %s', (code) => {
+    const { dispatch, starts } = setupStart()
+    dispatch('keydown', code)
+    dispatch('keyup', 'Enter')
+    expect(starts()).toBe(0)
+  })
+
+  it('Enter is not a game key (INP-05: never queued as a game event)', () => {
+    const { dispatch, keyboard } = setup()
+    dispatch('keydown', 'Enter')
+    expect(keyboard.drain()).toEqual([])
   })
 })

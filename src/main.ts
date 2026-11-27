@@ -1,8 +1,12 @@
-// Browser entry point: wires the browser layers to the game core.
-import { startGame, type RandomGenerator } from './core'
-import { initialInputState, listenToKeyboard, updateFrame, type Frame } from './input'
+// Browser entry point: wires the browser layers to the app state machine.
+// One rAF loop and one set of listeners for the whole page lifetime:
+// starting or restarting a game only replaces the loop state (no duplicate
+// loop, no duplicate listener).
+import { initialAppState, updateApp, type AppCommand, type AppState } from './app'
+import type { RandomGenerator } from './core'
+import { listenToKeyboard, listenToStartKey } from './input'
 import { startGameLoop } from './loop'
-import { CANVAS_HEIGHT, CANVAS_WIDTH, createHud, PREVIEW_SIZE, renderBoard, renderNextPiece } from './render'
+import { CANVAS_HEIGHT, CANVAS_WIDTH, createHud, createScreens, PREVIEW_SIZE, renderBoard, renderNextPiece } from './render'
 import './style.css'
 
 function element<T extends HTMLElement>(selector: string): T {
@@ -24,24 +28,41 @@ const ctx = context2d('#board', CANVAS_WIDTH, CANVAS_HEIGHT)
 const nextCtx = context2d('#next', PREVIEW_SIZE, PREVIEW_SIZE)
 
 const hud = createHud({ score: element('#score'), level: element('#level'), lines: element('#lines') })
-const startButton = element<HTMLButtonElement>('#start')
+const screens = createScreens({
+  home: element('#home'),
+  gameOver: element('#game-over'),
+  final: { score: element('#final-score'), level: element('#final-level'), lines: element('#final-lines') },
+})
 
-startButton.addEventListener('click', () => {
-  startButton.disabled = true // a second click would start a second loop
-  // RNG-02 — the real random generator lives here, never in the core.
-  const random: RandomGenerator = Math.random
-  let current: Frame = { game: startGame(random), input: initialInputState }
-  // INP-06 (partial) — game keys are live while the game is not over.
-  const keyboard = listenToKeyboard(window, () => !current.game.gameOver)
-  startGameLoop({
-    initialState: current,
-    update: (frame, elapsedMs) => (current = updateFrame(frame, keyboard.drain(), elapsedMs, random)),
-    render: ({ game }) => {
-      renderBoard(ctx, game)
-      renderNextPiece(nextCtx, game.next) // NXT-04 — same frame as the lock
-      hud(game)
-    },
-    requestFrame: (callback) => requestAnimationFrame(callback),
-    now: () => performance.now(),
-  })
+// RNG-02 — the real random generator lives here, never in the core.
+const random: RandomGenerator = Math.random
+let app: AppState = initialAppState
+// Screen commands are queued and drained by the loop, like key events (INP-02).
+let commands: AppCommand[] = []
+const queue = (command: AppCommand) => () => void commands.push(command)
+
+// INP-04 — game keys block their default only in EN JEU.
+const keyboard = listenToKeyboard(window, () => app.screen === 'playing')
+listenToStartKey(window, queue('start'))
+element('#play').addEventListener('click', queue('start'))
+element('#replay').addEventListener('click', queue('start'))
+element('#to-home').addEventListener('click', queue('home'))
+
+startGameLoop({
+  initialState: app,
+  update: (state, elapsedMs) => {
+    const queued = commands
+    commands = []
+    // Key events are drained on every screen, so nothing piles up outside EN JEU.
+    return (app = updateApp(state, queued, keyboard.drain(), elapsedMs, random))
+  },
+  render: (state) => {
+    const game = state.screen === 'home' ? null : state.frame.game
+    renderBoard(ctx, game)
+    renderNextPiece(nextCtx, game?.next ?? null) // NXT-04 — same frame as the lock
+    if (game) hud(game)
+    screens(state)
+  },
+  requestFrame: (callback) => requestAnimationFrame(callback),
+  now: () => performance.now(),
 })

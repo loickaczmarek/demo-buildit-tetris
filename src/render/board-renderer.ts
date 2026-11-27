@@ -14,7 +14,9 @@ function fillCell(ctx: BoardContext, x: number, y: number): void {
 
 // NFR-08 — plain Canvas 2D redraw of the whole well each frame:
 // background and grid, locked cells in their type colour (BRD-02), then the active piece.
-export function renderBoard(ctx: BoardContext, state: GameState): void {
+// GAM-01 — no game (home screen): blank well. GAM-04 — once the game is over,
+// the active piece is the one that could not spawn: it is not drawn.
+export function renderBoard(ctx: BoardContext, state: GameState | null): void {
   ctx.fillStyle = BOARD_BACKGROUND
   ctx.strokeStyle = GRID_COLOR
   ctx.lineWidth = 1
@@ -24,6 +26,7 @@ export function renderBoard(ctx: BoardContext, state: GameState): void {
       ctx.strokeRect(x * CELL_SIZE + 0.5, y * CELL_SIZE + 0.5, CELL_SIZE - 1, CELL_SIZE - 1)
     }
   }
+  if (!state) return
   state.board.forEach((row, y) =>
     row.forEach((cell, x) => {
       if (cell === null) return
@@ -31,6 +34,7 @@ export function renderBoard(ctx: BoardContext, state: GameState): void {
       fillCell(ctx, x, y)
     }),
   )
+  if (state.gameOver) return
   ctx.fillStyle = PIECE_COLORS[state.active.type]
   for (const { x, y } of pieceBlocks(state.active)) fillCell(ctx, x, y)
 }
