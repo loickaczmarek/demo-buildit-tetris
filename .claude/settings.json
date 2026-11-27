@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cd /home/loic-kaczmarek/sandbox/demo-buildit-tetris)",
+      "Bash(cd /home/loic-kaczmarek/sandbox/demo-buildit-tetris/*)",
+      "Bash(cd ./*)",
+      "Bash(cd */.worktrees/*)",
+      "Bash(git *)",
+      "Bash(npm *)",
+      "Bash(yarn *)",
+      "Bash(pnpm *)",
+      "Bash(python3 *)",
+      "Bash(make *)",
+      "Bash(docker *)",
+      "Bash(grep *)",
+      "Bash(find *)",
+      "Bash(ls *)",
+      "Bash(cat *)",
+      "Bash(chmod *)"
+    ]
+  }
+}
