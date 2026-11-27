@@ -53,9 +53,9 @@ body {
   border: 2px solid #1a2142;
 }
 
+/* Intrinsic size (120×120, set by main.ts): no CSS scaling either. */
 #next {
-  width: 120px;
-  height: 120px;
+  display: block;
   margin-top: 0.5rem;
   border: 2px solid #1a2142;
 }
