@@ -13,11 +13,11 @@ export type GameState = {
 export function spawnPiece(type: PieceType): ActivePiece {
   switch (type) {
     case 'I':
-      return { type, x: 3, y: -1 }
+      return { type, x: 3, y: -1, rotation: 0 }
     case 'O':
-      return { type, x: 4, y: 0 }
+      return { type, x: 4, y: 0, rotation: 0 }
     default:
-      return { type, x: 3, y: 0 }
+      return { type, x: 3, y: 0, rotation: 0 }
   }
 }
 

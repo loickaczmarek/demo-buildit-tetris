@@ -10,6 +10,7 @@
 - Game core tests are pure and deterministic: inject the random generator and the elapsed time, never rely on `Math.random`, `Date.now`, `performance.now` or real timers
 - Each test (or `describe` block) cites the rule IDs it covers from the specs (e.g. `MOV-03`, `NFR-02`)
 - Board fixtures use the spec grid notation, one string per row: `.` = empty, `#` = occupied cell, a letter (`T`, `I`…) = block of the active piece
+- Build board fixtures with `boardFromGrid(rows)` (`src/core/test-helpers.ts`): rows are top-aligned (missing rows empty), `#` → `FIXTURE_OCCUPIED`, piece letters → empty (the active piece is described by its own `ActivePiece` value), malformed rows throw so fixture typos fail loudly; assert piece positions with `sortedBlocks(piece)` (`[x, y]` pairs sorted by `y` then `x`)
 - Coordinates: `(x, y)`, `x` = column 0 (left) → 9 (right), `y` = row 0 (top) → 19 (bottom)
 
 ## Source layout
@@ -21,6 +22,8 @@
 - Board is row-major `board[y][x]` with `Cell = PieceType | null` (`null` = empty; an occupied cell keeps its piece type, BRD-02) — `src/core/board.ts`
 - Piece shapes live in `PIECE_SHAPES` (`src/core/pieces.ts`), written in the spec string notation (`'.X.'`): the single authoritative source for PCE-02 drawings; `PIECE_TYPES` order `I O T S Z J L` is the draw-index mapping
 - `pieceBlocks(piece)` is the only way to get a piece's absolute block coordinates; `collides(board, piece)` (`src/core/game.ts`) is the shared collision check (blocks only, never empty bounding-box cells) — reuse them in movement, lock and preview code instead of re-deriving
+- `ActivePiece.rotation` (`Rotation = 0 | 1 | 2 | 3`, clockwise quarter turns from the PCE-02 drawing) is stored instead of a shape matrix; `pieceShape(piece)` derives the current shape from `PIECE_SHAPES` (ROT-01/02 via `rotateShapeClockwise` / `rotateShapeCounterClockwise`)
+- Core actions are pure `GameState → GameState` (`src/core/movement.ts`): a refused action (COL-02) returns the input state reference unchanged (checkable with `toBe`); an accepted move/rotation only replaces `active`
 - The random generator (`RandomGenerator = () => number` in `[0, 1)`) is passed as an argument to core functions that draw pieces (`startGame(random)`, `spawnNextPiece(state, random)`), never stored in `GameState`: the state stays plain and serialisable and drawing stays an explicit side effect (RNG-02). The loop layer owns the instance (default `createSeededRandom(seed)`, mulberry32); tests inject `sequenceRandom(...types)` from `src/core/test-helpers.ts`
 
 ## Naming
