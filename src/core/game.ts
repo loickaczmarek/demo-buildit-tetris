@@ -1,0 +1,43 @@
+import { BOARD_HEIGHT, BOARD_WIDTH, createEmptyBoard, type Board } from './board'
+import { pieceBlocks, type ActivePiece, type PieceType } from './pieces'
+import { drawPiece, type RandomGenerator } from './random'
+
+export type GameState = {
+  readonly board: Board
+  readonly active: ActivePiece
+  readonly next: PieceType
+  readonly gameOver: boolean
+}
+
+// SPN-01, SPN-02 — bounding-box top-left corner at spawn, rotation 0.
+export function spawnPiece(type: PieceType): ActivePiece {
+  switch (type) {
+    case 'I':
+      return { type, x: 3, y: -1 }
+    case 'O':
+      return { type, x: 4, y: 0 }
+    default:
+      return { type, x: 3, y: 0 }
+  }
+}
+
+// Glossary "collision": a block outside the board or on an occupied cell.
+// SPN-03 — only blocks count, never the empty cells of the bounding box.
+export function collides(board: Board, piece: ActivePiece): boolean {
+  return pieceBlocks(piece).some(
+    ({ x, y }) => x < 0 || x >= BOARD_WIDTH || y < 0 || y >= BOARD_HEIGHT || board[y]?.[x] !== null,
+  )
+}
+
+// BRD-03, RNG-03 — empty board; first draw is active, second is next.
+export function startGame(random: RandomGenerator): GameState {
+  const active = spawnPiece(drawPiece(random))
+  return { board: createEmptyBoard(), active, next: drawPiece(random), gameOver: false }
+}
+
+// The next piece becomes active and a new next piece is drawn.
+// SPN-04 — if the spawned piece overlaps an occupied cell, the game is lost.
+export function spawnNextPiece(state: GameState, random: RandomGenerator): GameState {
+  const active = spawnPiece(state.next)
+  return { ...state, active, next: drawPiece(random), gameOver: collides(state.board, active) }
+}

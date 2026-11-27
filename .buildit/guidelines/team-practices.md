@@ -17,6 +17,12 @@
 - One folder per browser layer: `src/input/` (keyboard → actions), `src/loop/` (rAF loop), `src/render/` (Canvas 2D), `src/storage/` (`localStorage`); browser entry `src/main.ts`
 - Core purity is enforced by two barriers (specs/00-overview.md §7): `tsconfig.core.json` (lib ES2022 only, `types: []`, excludes tests; run by `npm run typecheck`, itself run by `npm run build`) catches DOM leaks at type level; `src/core/architecture.test.ts` catches forbidden identifiers (time, random, storage, timers) and cross-layer imports
 
+## Core domain model
+- Board is row-major `board[y][x]` with `Cell = PieceType | null` (`null` = empty; an occupied cell keeps its piece type, BRD-02) — `src/core/board.ts`
+- Piece shapes live in `PIECE_SHAPES` (`src/core/pieces.ts`), written in the spec string notation (`'.X.'`): the single authoritative source for PCE-02 drawings; `PIECE_TYPES` order `I O T S Z J L` is the draw-index mapping
+- `pieceBlocks(piece)` is the only way to get a piece's absolute block coordinates; `collides(board, piece)` (`src/core/game.ts`) is the shared collision check (blocks only, never empty bounding-box cells) — reuse them in movement, lock and preview code instead of re-deriving
+- The random generator (`RandomGenerator = () => number` in `[0, 1)`) is passed as an argument to core functions that draw pieces (`startGame(random)`, `spawnNextPiece(state, random)`), never stored in `GameState`: the state stays plain and serialisable and drawing stays an explicit side effect (RNG-02). The loop layer owns the instance (default `createSeededRandom(seed)`, mulberry32); tests inject `sequenceRandom(...types)` from `src/core/test-helpers.ts`
+
 ## Naming
 <!-- Proposed at bootstrap (no code yet) — confirm or adjust at the first ship -->
 - Source files: kebab-case `.ts` (e.g. `src/core/board.ts`)
