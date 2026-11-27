@@ -83,6 +83,12 @@ body {
   margin: 0;
 }
 
+/* The rank is part of the row text (renderHighScores): no native marker, or it shows twice. */
+#high-scores {
+  list-style: none;
+  padding: 0;
+}
+
 .overlay .empty {
   opacity: 0.6;
 }

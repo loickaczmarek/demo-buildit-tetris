@@ -35,3 +35,4 @@
 - TypeScript 7.0 (native port) works with `tsc --noEmit -p <config>`
 - `npx vite` spawns a child process: to stop a background dev server, kill the process listening on the port, not just the `npx` PID
 - Frontend smoke tests (Playwright MCP) run against the Vite dev server (default port 5173, read the real URL from `npm run dev` output); `index.html` keeps `<link rel="icon" href="data:,">` so the default `/favicon.ico` 404 does not show as a console error; style is imported from `main.ts` (`import './style.css'`), not via `<link>`
+- The Playwright smoke checks what is rendered, not only `textContent`. For DOM screens (home, top 10, game over), take a screenshot, or read `innerText` and the computed style of anything that depends on CSS (`list-style-type` on `<ol>`/`<ul>`, `display` for `[hidden]`). Browser defaults such as the `<ol>` decimal marker never appear in `textContent`.

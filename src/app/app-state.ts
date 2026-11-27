@@ -43,3 +43,12 @@ export function updateApp(
   // GAM-03 — the screen follows the core flag, never a second source of truth.
   return { screen: frame.game.gameOver ? 'gameOver' : 'playing', frame }
 }
+
+// True only on the frame a game ends, so a score is recorded once per game
+// (later game-over frames, and leaving game over, return false).
+export function enteredGameOver(
+  previous: AppState,
+  next: AppState,
+): next is Extract<AppState, { screen: 'playing' | 'gameOver' }> {
+  return previous.screen === 'playing' && next.screen === 'gameOver'
+}

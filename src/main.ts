@@ -2,11 +2,21 @@
 // One rAF loop and one set of listeners for the whole page lifetime:
 // starting or restarting a game only replaces the loop state (no duplicate
 // loop, no duplicate listener).
-import { initialAppState, updateApp, type AppCommand, type AppState } from './app'
+import { enteredGameOver, initialAppState, updateApp, type AppCommand, type AppState } from './app'
 import type { RandomGenerator } from './core'
 import { listenToKeyboard, listenToStartKey } from './input'
 import { startGameLoop } from './loop'
-import { CANVAS_HEIGHT, CANVAS_WIDTH, createHud, createScreens, PREVIEW_SIZE, renderBoard, renderNextPiece } from './render'
+import {
+  CANVAS_HEIGHT,
+  CANVAS_WIDTH,
+  createHud,
+  createScreens,
+  PREVIEW_SIZE,
+  renderBoard,
+  renderHighScores,
+  renderNextPiece,
+} from './render'
+import { browserStorage, createHighScoreStore } from './storage'
 import './style.css'
 
 function element<T extends HTMLElement>(selector: string): T {
@@ -34,6 +44,14 @@ const screens = createScreens({
   final: { score: element('#final-score'), level: element('#final-level'), lines: element('#final-lines') },
 })
 
+const highScores = createHighScoreStore(browserStorage())
+const highScoreList = {
+  list: element('#high-scores'),
+  empty: element('#high-scores-empty'),
+  createRow: (text: string) => Object.assign(document.createElement('li'), { textContent: text }),
+}
+renderHighScores(highScoreList, highScores.entries()) // STO-02
+
 // RNG-02 — the real random generator lives here, never in the core.
 const random: RandomGenerator = Math.random
 let app: AppState = initialAppState
@@ -54,7 +72,15 @@ startGameLoop({
     const queued = commands
     commands = []
     // Key events are drained on every screen, so nothing piles up outside EN JEU.
-    return (app = updateApp(state, queued, keyboard.drain(), elapsedMs, random))
+    const next = updateApp(state, queued, keyboard.drain(), elapsedMs, random)
+    if (enteredGameOver(state, next)) {
+      const { score, level, lines } = next.frame.game
+      // Interim until `initials-entry` (GAM-06, INI-*): qualifying scores are recorded as `???` (INI-04).
+      if (highScores.record({ initials: '???', score, level, lines, date: new Date().toISOString() })) {
+        renderHighScores(highScoreList, highScores.entries())
+      }
+    }
+    return (app = next)
   },
   render: (state) => {
     const game = state.screen === 'home' ? null : state.frame.game

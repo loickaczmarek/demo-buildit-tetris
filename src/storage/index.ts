@@ -1,2 +1,2 @@
 // Browser layer: localStorage persistence.
-export {}
+export * from './high-score-store'

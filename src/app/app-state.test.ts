@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createEmptyBoard, spawnPiece, startGame, type GameState } from '../core'
 import { boardFromGrid, FIXTURE_OCCUPIED, sequenceRandom } from '../core/test-helpers'
 import { initialInputState, type GameAction, type InputEvent } from '../input'
-import { applyCommand, initialAppState, newGame, updateApp, type AppState } from './app-state'
+import { applyCommand, enteredGameOver, initialAppState, newGame, updateApp, type AppState } from './app-state'
 
 const neverDraws = () => {
   throw new Error('no piece may be drawn')
@@ -125,5 +125,23 @@ describe('commands per screen (GAM-07)', () => {
 
   it('ignores home on the home screen', () => {
     expect(applyCommand(initialAppState, 'home', neverDraws)).toBe(initialAppState)
+  })
+})
+
+describe('enteredGameOver — record a score once per game (HSC-04, STO-01)', () => {
+  const playing = newGame(sequenceRandom('T', 'O'))
+  const over = gameOverState()
+
+  it('is true only on the playing → game over transition', () => {
+    expect(enteredGameOver(playing, over)).toBe(true)
+  })
+
+  it.each([
+    ['game over → game over (next frames)', over, over],
+    ['home → playing', initialAppState, playing],
+    ['game over → home', over, initialAppState],
+    ['playing → playing', playing, playing],
+  ])('is false for %s', (_label, previous, next) => {
+    expect(enteredGameOver(previous, next)).toBe(false)
   })
 })
