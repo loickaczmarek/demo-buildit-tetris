@@ -7,6 +7,12 @@ export type GameState = {
   readonly active: ActivePiece
   readonly next: PieceType
   readonly gameOver: boolean
+  // SFT-03, HRD-03 — drop points (lines and level arrive with score-and-levels).
+  readonly score: number
+  // GRV-03 — accumulated elapsed time (ms) not yet consumed by a gravity tick.
+  readonly gravityElapsed: number
+  // SFT-01, SFT-05 — whether ↓ is held: key state, so it survives a spawn.
+  readonly softDropping: boolean
 }
 
 // SPN-01, SPN-02 — bounding-box top-left corner at spawn, rotation 0.
@@ -32,12 +38,27 @@ export function collides(board: Board, piece: ActivePiece): boolean {
 // BRD-03, RNG-03 — empty board; first draw is active, second is next.
 export function startGame(random: RandomGenerator): GameState {
   const active = spawnPiece(drawPiece(random))
-  return { board: createEmptyBoard(), active, next: drawPiece(random), gameOver: false }
+  return {
+    board: createEmptyBoard(),
+    active,
+    next: drawPiece(random),
+    gameOver: false,
+    score: 0,
+    gravityElapsed: 0,
+    softDropping: false,
+  }
 }
 
 // The next piece becomes active and a new next piece is drawn.
 // SPN-04 — if the spawned piece overlaps an occupied cell, the game is lost.
+// GRV-04 — every spawn path goes through here, so the gravity counter resets here.
 export function spawnNextPiece(state: GameState, random: RandomGenerator): GameState {
   const active = spawnPiece(state.next)
-  return { ...state, active, next: drawPiece(random), gameOver: collides(state.board, active) }
+  return {
+    ...state,
+    active,
+    next: drawPiece(random),
+    gameOver: collides(state.board, active),
+    gravityElapsed: 0,
+  }
 }

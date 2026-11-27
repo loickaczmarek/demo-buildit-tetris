@@ -5,6 +5,8 @@
 // architecture.test.ts and by tsconfig.core.json (no DOM lib).
 export * from './board'
 export * from './game'
+export * from './gravity'
+export * from './lock'
 export * from './movement'
 export * from './pieces'
 export * from './random'

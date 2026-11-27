@@ -90,3 +90,22 @@ describe('spawn overlap ends the game (SPN-04)', () => {
     expect(after.board[1]?.[4]).toBe(FIXTURE_OCCUPIED)
   })
 })
+
+describe('gravity and drop state at start (GRV-03, SFT-01, SFT-03)', () => {
+  it('starts with score 0, an empty gravity counter and no soft drop', () => {
+    const state = startGame(sequenceRandom('T', 'O'))
+    expect(state.score).toBe(0)
+    expect(state.gravityElapsed).toBe(0)
+    expect(state.softDropping).toBe(false)
+  })
+})
+
+describe('gravity counter reset at spawn (GRV-04)', () => {
+  it('resets the counter for the new piece and keeps the held soft-drop key state', () => {
+    const started = startGame(sequenceRandom('L', 'S'))
+    const state: GameState = { ...started, gravityElapsed: 700, softDropping: true }
+    const after = spawnNextPiece(state, sequenceRandom('I'))
+    expect(after.gravityElapsed).toBe(0)
+    expect(after.softDropping).toBe(true)
+  })
+})

@@ -6,7 +6,7 @@ import { PIECE_TYPES, pieceShape, type ActivePiece } from './pieces'
 import { boardFromGrid, sequenceRandom, sortedBlocks } from './test-helpers'
 
 function stateWith(active: ActivePiece, board: Board = createEmptyBoard()): GameState {
-  return { board, active, next: 'O', gameOver: false }
+  return { ...startGame(sequenceRandom('T', 'O')), board, active }
 }
 
 const ACTIONS = { moveLeft, moveRight, rotateClockwise, rotateCounterClockwise }
