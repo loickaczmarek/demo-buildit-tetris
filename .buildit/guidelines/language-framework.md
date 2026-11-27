@@ -6,11 +6,14 @@
 - Framework: none for the board — Canvas 2D rendering; side screens (home, top 10, initials entry) in plain DOM
 - Language: TypeScript
 - Tooling: Vite (dev server and build), Vitest (tests)
-- Version: to be pinned in `package.json` by the first feature (latest stable at that time)
+- Versions (pinned in `package.json`): TypeScript ^7.0.2 (native port), Vite ^8.4.0, Vitest ^5.1.2 — peer-compatible (no ERESOLVE); `package-lock.json` is committed
+- Node >= 22.12 required by Vite 8 (declared in `package.json` `engines`)
+- Scripts: `dev` = `vite`; `typecheck` = `tsc --noEmit && tsc --noEmit -p tsconfig.core.json`; `build` = `npm run typecheck && vite build` (Vite alone does not type-check); `test` = `vitest run`
 - Runtime: browser only (latest Chrome, Firefox, Edge, Safari on desktop) — no backend
 - Project type: single-player browser game (Blockfall), keyboard-only
 
 ## Preferred patterns
+- **Single Vite/Vitest config**: `vite.config.ts` uses `defineConfig` from `vitest/config`; tests are `src/**/*.test.ts`, environment `node` (no DOM environment needed for core tests)
 - **Pure game core**: game logic as functions `state + action → new state`, with no access to the DOM, real time or global randomness
 - **Injectable randomness**: piece generation takes a random generator supplied from outside (deterministic tests)
 - **Injectable time**: gravity and key repeat (DAS / ARR) receive elapsed time as a parameter
@@ -29,3 +32,5 @@
 ## Known behaviours / constraints
 - Board: 10 columns × 20 rows; 7 piece types `I O T S Z J L`, uniform random draw
 - **Config value rule** (`.buildit/config.md`): a heading's value is the first non-empty, non-comment line after the heading, read only within that heading (stop at the next heading); a line starting with `#` is never a value
+- TypeScript 7.0 (native port) works with `tsc --noEmit -p <config>`
+- `npx vite` spawns a child process: to stop a background dev server, kill the process listening on the port, not just the `npx` PID

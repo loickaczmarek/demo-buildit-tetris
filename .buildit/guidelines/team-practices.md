@@ -12,6 +12,11 @@
 - Board fixtures use the spec grid notation, one string per row: `.` = empty, `#` = occupied cell, a letter (`T`, `I`…) = block of the active piece
 - Coordinates: `(x, y)`, `x` = column 0 (left) → 9 (right), `y` = row 0 (top) → 19 (bottom)
 
+## Source layout
+- `src/core/`: pure game core (no DOM, no real time, no global random, no import outside `src/core/`, no bare package import)
+- One folder per browser layer: `src/input/` (keyboard → actions), `src/loop/` (rAF loop), `src/render/` (Canvas 2D), `src/storage/` (`localStorage`); browser entry `src/main.ts`
+- Core purity is enforced by two barriers (specs/00-overview.md §7): `tsconfig.core.json` (lib ES2022 only, `types: []`, excludes tests; run by `npm run typecheck`, itself run by `npm run build`) catches DOM leaks at type level; `src/core/architecture.test.ts` catches forbidden identifiers (time, random, storage, timers) and cross-layer imports
+
 ## Naming
 <!-- Proposed at bootstrap (no code yet) — confirm or adjust at the first ship -->
 - Source files: kebab-case `.ts` (e.g. `src/core/board.ts`)

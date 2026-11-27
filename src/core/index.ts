@@ -1,0 +1,6 @@
+// Pure game core: state + action -> new state.
+// Contract: no browser API, no real clock, no global randomness, no storage,
+// and no import from the browser layers (input, loop, render, storage).
+// Time and randomness are injected by callers. Enforced by
+// architecture.test.ts and by tsconfig.core.json (no DOM lib).
+export {}
