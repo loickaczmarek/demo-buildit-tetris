@@ -7,9 +7,9 @@ export type GameState = {
   readonly active: ActivePiece
   readonly next: PieceType
   readonly gameOver: boolean
-  // SFT-03, HRD-03 — drop points (line points arrive with score-and-levels).
+  // SCO-01..05 — drop points (SFT-03, HRD-03) and line points (SCO-02, at LCK-03.2).
   readonly score: number
-  // LVL-01, LVL-02 — set to 1 / 0 here; evolved by score-and-levels at LCK-03.2.
+  // LVL-01, LVL-02 — set to 1 / 0 here; updated at LCK-03.2 (LVL-03: level from lines).
   readonly level: number
   readonly lines: number
   // GRV-03 — accumulated elapsed time (ms) not yet consumed by a gravity tick.

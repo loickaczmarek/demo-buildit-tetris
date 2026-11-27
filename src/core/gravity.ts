@@ -2,16 +2,16 @@ import { collides, type GameState } from './game'
 import { lockPiece } from './lock'
 import type { ActivePiece } from './pieces'
 import type { RandomGenerator } from './random'
+import { gravityIntervalForLevel } from './score'
 
-// GRV-02 / SPD-01 placeholder: level 1 interval. Replaced by the level table
-// in task score-and-levels, through gravityInterval() only.
-const GRAVITY_INTERVAL_MS = 1000
 const SOFT_DROP_INTERVAL_MS = 50 // SFT-01
 const SOFT_DROP_POINTS_PER_ROW = 1 // SFT-03
 const HARD_DROP_POINTS_PER_ROW = 2 // HRD-03
 
-function gravityInterval(_state: GameState): number {
-  return GRAVITY_INTERVAL_MS
+// GRV-02 / SPD-01 — interval of the current level. LVL-04: tick reads it once
+// per call and returns at a lock, so a level-up applies from the next piece.
+function gravityInterval(state: GameState): number {
+  return gravityIntervalForLevel(state.level)
 }
 
 // SFT-01 — soft drop sets the rhythm (50 ms, or gravity if shorter); the two never stack.

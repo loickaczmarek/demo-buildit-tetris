@@ -29,7 +29,7 @@ describe('AC-01.5 end to end through a real lock (RNG-02, RNG-03, LCK-03)', () =
     expect(after.next).toBe('I')
     expect(after.board[19]?.[3]).toBe('L')
     expect(after.gameOver).toBe(false)
-    // HUD-01 contract: level and lines survive a lock unchanged until score-and-levels.
+    // CLR-06: the L completes no line, so level and lines stay unchanged.
     expect([after.level, after.lines]).toEqual([1, 0])
   })
 })
