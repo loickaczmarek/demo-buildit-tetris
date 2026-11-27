@@ -50,10 +50,18 @@
             <dt>LIGNES</dt>
             <dd id="final-lines">0</dd>
           </dl>
-          <!-- GAM-06 — initials entry goes here, before the buttons (initials-entry feature). -->
-          <div id="initials-slot"></div>
-          <button id="replay" type="button">Rejouer</button>
-          <button id="to-home" type="button">Accueil</button>
+          <!-- GAM-06 — initials entry (display only, typed through the window keydown listener). -->
+          <div id="initials-slot" hidden>
+            <p id="initials-rank" aria-live="polite"></p>
+            <p id="initials-letters" class="initials" aria-label="Initiales"></p>
+            <p class="hint">Entrée pour valider · Échap pour passer</p>
+          </div>
+          <!-- INI-05 — results table with the new entry highlighted. -->
+          <ol id="game-over-scores" hidden></ol>
+          <div id="game-over-actions">
+            <button id="replay" type="button">Rejouer</button>
+            <button id="to-home" type="button">Accueil</button>
+          </div>
         </section>
       </div>
       <aside class="next" aria-label="Pièce suivante">

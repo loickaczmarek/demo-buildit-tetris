@@ -24,10 +24,21 @@ export function qualifies(table: HighScoreTable, score: number): boolean {
 
 // HSC-03 — the new entry goes after every entry with the same score, so on a
 // full table the removed last entry is the lowest and, among ties, the most
-// recent (HSC-05). A non-qualifying score returns the same table reference.
+// recent (HSC-05). Shared by rankFor and insertHighScore, so the rank shown
+// during initials entry is always the inserted position.
+function insertionIndex(table: HighScoreTable, score: number): number {
+  const index = table.findIndex((existing) => existing.score < score)
+  return index === -1 ? table.length : index
+}
+
+// INI-01 — 1-based rank the score would take, `null` when it does not qualify (HSC-04).
+export function rankFor(table: HighScoreTable, score: number): number | null {
+  return qualifies(table, score) ? insertionIndex(table, score) + 1 : null
+}
+
+// A non-qualifying score returns the same table reference.
 export function insertHighScore(table: HighScoreTable, entry: HighScoreEntry): HighScoreTable {
   if (!qualifies(table, entry.score)) return table
-  const index = table.findIndex((existing) => existing.score < entry.score)
-  const at = index === -1 ? table.length : index
+  const at = insertionIndex(table, entry.score)
   return [...table.slice(0, at), entry, ...table.slice(at)].slice(0, MAX_HIGH_SCORES)
 }

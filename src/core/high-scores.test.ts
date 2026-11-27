@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { insertHighScore, MAX_HIGH_SCORES, qualifies, type HighScoreEntry, type HighScoreTable } from './high-scores'
+import { insertHighScore, MAX_HIGH_SCORES, qualifies, rankFor, type HighScoreEntry, type HighScoreTable } from './high-scores'
 
 const entry = (initials: string, score: number): HighScoreEntry => ({ initials, score, level: 1, lines: 0, date: '2026-11-27T00:00:00.000Z' })
 
@@ -55,5 +55,36 @@ describe('insertHighScore (HSC-01, HSC-03, HSC-05)', () => {
     expect(table).toHaveLength(MAX_HIGH_SCORES)
     expect(summary(table).slice(-1)).toEqual(['OLD:5000'])
     expect(table.some((e) => e.initials === 'NEW')).toBe(false)
+  })
+})
+
+describe('rankFor — rank shown during initials entry (INI-01, HSC-03, HSC-04)', () => {
+  it('an empty table gives rank 1 to any positive score', () => {
+    expect(rankFor([], 100)).toBe(1)
+  })
+
+  it('HSC-03 — a tie ranks after the equal scores', () => {
+    expect(rankFor([entry('AAA', 3000), entry('BBB', 1000)], 3000)).toBe(2)
+  })
+
+  it('HSC-04 — a non-qualifying score has no rank', () => {
+    expect(rankFor([], 0)).toBeNull()
+    expect(rankFor(FULL, 5000)).toBeNull()
+    expect(rankFor(FULL, 4000)).toBeNull()
+  })
+
+  it('AC-09.5 — 12 000 on a full table (lowest 5 000) ranks 7th, the position insertHighScore uses', () => {
+    expect(rankFor(FULL, 12000)).toBe(7)
+    const table = insertHighScore(FULL, entry('ABC', 12000))
+    expect(table[7 - 1]?.initials).toBe('ABC')
+  })
+
+  it('the rank always equals the inserted position (ties included)', () => {
+    const tied = [...FULL.slice(0, 8), entry('OLD', 5000), entry('NEW', 5000)]
+    for (const score of [60000, 30000, 12000, 6000, 5001]) {
+      const rank = rankFor(tied, score)
+      expect(rank).not.toBeNull()
+      expect(insertHighScore(tied, entry('XYZ', score))[(rank ?? 0) - 1]?.initials).toBe('XYZ')
+    }
   })
 })

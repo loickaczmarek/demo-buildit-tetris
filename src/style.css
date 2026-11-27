@@ -84,9 +84,37 @@ body {
 }
 
 /* The rank is part of the row text (renderHighScores): no native marker, or it shows twice. */
-#high-scores {
+#high-scores,
+#game-over-scores {
   list-style: none;
   padding: 0;
+}
+
+/* INI-05 — the entry just recorded. */
+#game-over-scores .highlight {
+  font-weight: bold;
+  color: #00e5ff;
+}
+
+.overlay .initials {
+  font-size: 1.6rem;
+  letter-spacing: 0.2em;
+  font-variant-numeric: tabular-nums;
+}
+
+.overlay .hint {
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+#game-over-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* The flex display above would otherwise beat the [hidden] attribute. */
+#game-over-actions[hidden] {
+  display: none;
 }
 
 .overlay .empty {
